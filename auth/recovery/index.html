@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>모동노트에서 계속하기</title>
+    <title>ACNH Notes by Modong · 모동노트</title>
     <style>
       :root { color: #6e523e; background: #f8f4c7; font-family: Arial, sans-serif; }
       * { box-sizing: border-box; }
@@ -20,10 +20,13 @@
       button:active { transform: translateY(1px); }
       button:focus-visible { outline: 3px solid #fdc0c7; outline-offset: 3px; }
       .notice { color: rgba(110, 82, 62, .55); font-size: 12px; margin-top: 18px; }
+      .lang { background: none; border-radius: 8px; font-size: 13px; font-weight: 400; margin-top: 20px; min-height: 44px; padding: 8px 12px; text-decoration: underline; width: auto; }
+      .lang:hover { background: none; }
+      html[lang="en"] [data-lang="ko"], html[lang="ko"] [data-lang="en"] { display: none; }
       .error { display: none; }
       .has-error .normal { display: none; }
       .has-error .error { display: block; }
-      .has-error button { display: none; }
+      .has-error #open-app { display: none; }
     </style>
   </head>
   <body>
@@ -31,25 +34,48 @@
       <p class="brand"><img src="./modongnote-logo.png" alt="" />ACNH Notes by Modong · 모동노트</p>
 
       <section class="normal">
-        <h1>새 비밀번호를 만들어 주세요</h1>
-        <p>인증이 완료되었습니다.<br />앱으로 돌아가 비밀번호를 변경해 주세요.</p>
-        <button id="open-app" type="button">모동노트 열기</button>
-        <p class="notice">Continue in the MoDong Note app</p>
+        <div data-lang="en" lang="en">
+          <h1>Create a new password</h1>
+          <p>Your link has been verified.<br />Go back to the app to change your password.</p>
+        </div>
+        <div data-lang="ko" lang="ko">
+          <h1>새 비밀번호를 만들어 주세요</h1>
+          <p>인증이 완료되었습니다.<br />앱으로 돌아가 비밀번호를 변경해 주세요.</p>
+        </div>
+        <button id="open-app" type="button"><span data-lang="en" lang="en">Open the app</span><span data-lang="ko" lang="ko">모동노트 열기</span></button>
+        <p class="notice"><span data-lang="en" lang="en">Open this page on the phone where the app is installed.</span><span data-lang="ko" lang="ko">앱이 설치된 휴대폰에서 열어 주세요.</span></p>
       </section>
 
       <section class="error" aria-live="polite">
-        <h1>링크를 사용할 수 없어요</h1>
-        <p>링크가 만료되었거나 이미 사용되었을 수 있어요.<br />앱에서 새 비밀번호 재설정 링크를 요청해 주세요.</p>
+        <div data-lang="en" lang="en">
+          <h1>This link can’t be used</h1>
+          <p>It may have expired or already been used.<br />Please request a new password reset link in the app.</p>
+        </div>
+        <div data-lang="ko" lang="ko">
+          <h1>링크를 사용할 수 없어요</h1>
+          <p>링크가 만료되었거나 이미 사용되었을 수 있어요.<br />앱에서 새 비밀번호 재설정 링크를 요청해 주세요.</p>
+        </div>
       </section>
+
+      <button class="lang" id="switch-lang" type="button"><span data-lang="en" lang="ko">한국어로 보기</span><span data-lang="ko" lang="en">View in English</span></button>
     </main>
 
     <script>
       (() => {
         const card = document.getElementById('card');
         const button = document.getElementById('open-app');
-        const params = new URLSearchParams(window.location.search);
-        const hasAuthPayload = ['code', 'access_token', 'token_hash'].some((key) => params.has(key)) || window.location.hash.length > 1;
-        const hasError = params.has('error') || params.has('error_description');
+        const root = document.documentElement;
+        const preferred = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+        root.lang = /^ko\b/i.test(preferred) ? 'ko' : 'en';
+        document.getElementById('switch-lang').addEventListener('click', () => {
+          root.lang = root.lang === 'ko' ? 'en' : 'ko';
+        });
+
+        // Supabase can return the result, including errors, in the query or the hash.
+        const sources = [window.location.search, window.location.hash.slice(1)].map((value) => new URLSearchParams(value));
+        const hasAny = (keys) => keys.some((key) => sources.some((params) => params.has(key)));
+        const hasAuthPayload = hasAny(['code', 'access_token', 'token_hash']);
+        const hasError = hasAny(['error', 'error_code', 'error_description']);
 
         if (hasError || !hasAuthPayload) {
           card.classList.add('has-error');
