@@ -2,7 +2,7 @@
 
 [한국어](/modongnote-site/privacy/)
 
-Effective date: August 24, 2026
+Effective date: December 30, 2026
 
 ## 1. About this policy
 
@@ -28,7 +28,7 @@ ACNH Notes by Modong is an unofficial fan-made companion app. It is not affiliat
 | Visitor records | Dates, visiting characters, related flags, and notes | Supabase and on-device cache | Weekly visitor logs and restoration |
 | Community posts | Post text, category, author ID, island snapshot, and post status | Supabase | Displaying, editing, closing, deleting, and moderating posts |
 | Support inquiries | Inquiry type and message, optional reply email, app and OS details, status, and timestamps | Supabase | Customer support, status display, and email replies |
-| Usage and analytics data | Screen views, feature interactions, ad-area load/failure/impression events, app-instance or device identifiers, and diagnostics | Firebase Analytics/Google Analytics | Understanding usage, reliability, retention, and ad performance |
+| Usage, analytics, and crash diagnostics | Screen views, feature interactions, whether a resident was removed (without the villager’s name), choices in feature-interest questions, ad-area load/failure/impression events, app-instance or device identifiers, diagnostics, and app-error technical details | Firebase Analytics, Firebase Crashlytics/Google Analytics | Understanding usage, reliability, retention, ad performance, and crash causes |
 | Villager statistics | Account, villager, and day-level view records, wishlist counts, and resident counts | Supabase and an on-device retry queue | Aggregate villager rankings and statistics |
 | Advertising data | Advertising identifiers, IP-derived approximate location, product interactions, diagnostics, and device or account identifiers processed by Google Mobile Ads | Google AdMob/Google Mobile Ads SDK | Serving and measuring ads, security, and fraud prevention |
 | Reference cache | Nookipedia API responses and translation cache | On-device SQLite or web storage | Faster reference browsing |
@@ -39,7 +39,7 @@ We do not ask for precise location, contacts, health information, financial info
 
 ACNH Notes by Modong uses on-device storage for responsiveness and recovery:
 
-- AsyncStorage stores sessions, profile cache, wishlist state, collection progress, turnip and visitor records, daily checklist state, dismissed notices, and ad-frequency information.
+- AsyncStorage stores sessions, profile cache, wishlist state, collection progress, turnip and visitor records, daily checklist state, dismissed notices, feature-interest question history, and ad-frequency information.
 - SQLite or equivalent web storage caches external reference data, translations, and pending villager-statistics updates.
 
 Some or all local information may be cleared when you sign out, switch accounts, delete your account, or uninstall the app. Device and operating-system behavior may affect when local copies are removed.
@@ -50,8 +50,8 @@ Some or all local information may be cleared when you sign out, switch accounts,
 | --- | --- | --- |
 | Supabase | Authentication, database, storage, and server functions | Account information, saved app data, sessions, and operational settings |
 | Kakao | Kakao sign-in and connection removal | Kakao account identifier and sign-in token |
-| Google | Google sign-in, Google Mobile Ads, and Firebase Analytics | Google sign-in information, ad and analytics identifiers, interactions, diagnostics, and approximate location |
-| Apple | Sign in with Apple | Apple account identifier and a name, email, or private relay email supplied by Apple |
+| Google | Google sign-in, Google Mobile Ads, Firebase Analytics, and Firebase Crashlytics | Google sign-in information, ad and analytics identifiers, interactions, diagnostics, and approximate location |
+| Apple | Sign in with Apple and an account-deletion connection-revocation attempt | Apple account identifier and a name, email, or private relay email supplied by Apple, plus a server-only refresh token |
 | Nookipedia | Reference-data API | Request information and reference-data responses |
 
 These providers process information under their own terms and privacy policies.
@@ -63,6 +63,8 @@ The app may display ads using Google Mobile Ads. It requests standard, non-perso
 You can review or change ad choices in the app under **My > Ad settings**. Device-level tracking permission can also be reviewed in iOS Settings.
 
 Firebase Analytics processes screen views and selected feature and ad-area events. Accounts marked for analytics exclusion are excluded from app-initiated analytics events after that operational setting has been loaded.
+
+Firebase Crashlytics processes app-error and technical diagnostic information to investigate crashes and improve stability. ACNH Notes by Modong does not intentionally add email addresses, authentication tokens, raw search text, island or villager names, or Supabase user IDs to Crashlytics reports. When those values could appear in an app-reported error message, the app redacts them before reporting.
 
 ## 6. Retention and deletion
 
@@ -79,7 +81,7 @@ When you complete in-app account deletion, the current server deletion process r
 - support inquiries and day-level villager-view records; and
 - reviewer/operator account flags associated with your account, if any.
 
-Previously aggregated statistics or operational records may remain after direct user identifiers are removed or separated. Deleting your ACNH Notes by Modong account does not delete your account with Apple, Google, or Kakao. The app attempts to disconnect Kakao when applicable; if that attempt fails, you can review connected apps in your Kakao account settings. Other provider connections may also need to be reviewed in that provider's account settings.
+Previously aggregated statistics or operational records may remain after direct user identifiers are removed or separated. Deleting your ACNH Notes by Modong account does not delete your account with Apple, Google, or Kakao. The app attempts to disconnect Kakao when applicable and to revoke the Apple connection for Sign in with Apple accounts using a server-held refresh token. If a provider connection cannot be revoked or its token is unavailable, app-account deletion may still proceed; review connected apps in that provider's account settings.
 
 To delete your account in the app, go to **My**, scroll to the bottom, choose **Delete account**, and confirm after the countdown. If you cannot sign in, see the [account deletion page](/modongnote-site/en/account-deletion/) or email modongnote@gmail.com.
 
